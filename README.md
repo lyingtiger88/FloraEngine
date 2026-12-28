@@ -52,3 +52,15 @@ Early development. The plugin has not yet been compiled against the local Unreal
 
 ## Licensing
 FloraEngine source code is maintained independently. Third-party assets and reference materials are not included unless their licenses explicitly permit redistribution.
+
+
+## Reference-aligned internal structure
+
+The repository mirrors the reference plugin's functional boundaries using Unreal-native Runtime and Editor modules. The tree includes dedicated locations for data, handlers, operators, packages, package management, UI, simulation, LOD, package creation, configuration, source resources and plugin Content assets.
+
+See:
+- [Reference structure and resource parity](Docs/Architecture/Reference-Structure.md)
+- [Module mapping](Docs/Architecture/Module-Mapping.md)
+- [Structure inventory](Docs/Development/Structure-Inventory.md)
+
+Folder scaffolding is not feature completion. The inventory explicitly distinguishes structural coverage from implemented and tested functionality. Third-party source and asset payloads are excluded unless redistribution rights are confirmed.
