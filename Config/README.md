@@ -1,0 +1,1 @@
+Plugin defaults and documented configuration sections.
