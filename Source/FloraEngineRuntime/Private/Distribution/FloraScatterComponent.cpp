@@ -28,7 +28,7 @@ UHierarchicalInstancedStaticMeshComponent* UFloraScatterComponent::GetOrCreateIn
             Owner, UHierarchicalInstancedStaticMeshComponent::StaticClass(), TEXT("FloraGeneratedInstances"));
         if (!GeneratedInstances) return nullptr;
 
-        GeneratedInstances->SetMobility(Owner->GetRootComponent()->Mobility);
+        GeneratedInstances->SetMobility(Owner->GetRootComponent()->GetMobility());
         GeneratedInstances->SetupAttachment(Owner->GetRootComponent());
         GeneratedInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         GeneratedInstances->SetGenerateOverlapEvents(false);
@@ -86,8 +86,8 @@ int32 UFloraScatterComponent::GenerateDistribution()
         for (int32 X = 0; X < StepsX && Added < Limit && Attempts < Limit; ++X)
         {
             ++Attempts;
-            const float SX = Origin.X - Extent.X + (static_cast<float>(X) + Random.FRand()) * Step;
-            const float SY = Origin.Y - Extent.Y + (static_cast<float>(Y) + Random.FRand()) * Step;
+            const float SX = FMath::Min(Origin.X - Extent.X + (static_cast<float>(X) + Random.FRand()) * Step, Origin.X + Extent.X);
+            const float SY = FMath::Min(Origin.Y - Extent.Y + (static_cast<float>(Y) + Random.FRand()) * Step, Origin.Y + Extent.Y);
             const FVector Start(SX, SY, Origin.Z + Extent.Z + TraceHeight);
             const FVector End(SX, SY, Origin.Z - Extent.Z - TraceDepth);
 
