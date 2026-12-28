@@ -19,22 +19,24 @@ UPrimitiveComponent* UFloraScatterComponent::ResolveTargetSurface() const
 
 UHierarchicalInstancedStaticMeshComponent* UFloraScatterComponent::GetOrCreateInstanceComponent()
 {
-    if (GeneratedInstances) return GeneratedInstances;
-
     AActor* Owner = GetOwner();
     if (!Owner || !Owner->GetRootComponent() || !Species || !Species->StaticMesh) return nullptr;
 
-    GeneratedInstances = NewObject<UHierarchicalInstancedStaticMeshComponent>(
-        Owner, UHierarchicalInstancedStaticMeshComponent::StaticClass(), TEXT("FloraGeneratedInstances"));
-    if (!GeneratedInstances) return nullptr;
+    if (!GeneratedInstances)
+    {
+        GeneratedInstances = NewObject<UHierarchicalInstancedStaticMeshComponent>(
+            Owner, UHierarchicalInstancedStaticMeshComponent::StaticClass(), TEXT("FloraGeneratedInstances"));
+        if (!GeneratedInstances) return nullptr;
 
-    GeneratedInstances->SetMobility(Owner->GetRootComponent()->Mobility);
-    GeneratedInstances->SetupAttachment(Owner->GetRootComponent());
+        GeneratedInstances->SetMobility(Owner->GetRootComponent()->Mobility);
+        GeneratedInstances->SetupAttachment(Owner->GetRootComponent());
+        GeneratedInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        GeneratedInstances->SetGenerateOverlapEvents(false);
+        Owner->AddInstanceComponent(GeneratedInstances);
+        GeneratedInstances->RegisterComponent();
+    }
+
     GeneratedInstances->SetStaticMesh(Species->StaticMesh);
-    GeneratedInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    GeneratedInstances->SetGenerateOverlapEvents(false);
-    Owner->AddInstanceComponent(GeneratedInstances);
-    GeneratedInstances->RegisterComponent();
     return GeneratedInstances;
 }
 
@@ -57,7 +59,8 @@ int32 UFloraScatterComponent::GenerateDistribution()
     const FVector Origin = Bounds.Origin;
     const FVector Extent = Bounds.BoxExtent;
     const float Density = FMath::Max(0.01f, Species->DensityPer100SquareMeters);
-    const float CellSize = FMath::Sqrt(10000.0f / Density);
+    // Unreal world distance is centimetres: 100 square metres = 1,000,000 cm^2.
+    const float CellSize = FMath::Sqrt(1000000.0f / Density);
     if (!FMath::IsFinite(CellSize) || CellSize <= KINDA_SMALL_NUMBER) return 0;
 
     const int32 CountX = FMath::Max(1, FMath::CeilToInt((Extent.X * 2.0f) / CellSize));
@@ -71,16 +74,18 @@ int32 UFloraScatterComponent::GenerateDistribution()
     const int32 StepsY = FMath::Max(1, FMath::CeilToInt((Extent.Y * 2.0f) / Step));
 
     FRandomStream Random(RandomSeed);
-    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(FloraEngineScatter), true, GetOwner());
-    QueryParams.AddIgnoredActor(GetOwner());
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(FloraEngineScatter), true);
+    // Do not ignore the owner: the target surface is often a component on that actor.
     const float MinimumUpDot = FMath::Cos(FMath::DegreesToRadians(
         FMath::Clamp(Species->MaximumSlopeDegrees, 0.0f, 89.9f)));
     int32 Added = 0;
+    int32 Attempts = 0;
 
-    for (int32 Y = 0; Y < StepsY && Added < Limit; ++Y)
+    for (int32 Y = 0; Y < StepsY && Added < Limit && Attempts < Limit; ++Y)
     {
-        for (int32 X = 0; X < StepsX && Added < Limit; ++X)
+        for (int32 X = 0; X < StepsX && Added < Limit && Attempts < Limit; ++X)
         {
+            ++Attempts;
             const float SX = Origin.X - Extent.X + (static_cast<float>(X) + Random.FRand()) * Step;
             const float SY = Origin.Y - Extent.Y + (static_cast<float>(Y) + Random.FRand()) * Step;
             const FVector Start(SX, SY, Origin.Z + Extent.Z + TraceHeight);
@@ -109,7 +114,8 @@ int32 UFloraScatterComponent::GenerateDistribution()
         }
     }
 
-    UE_LOG(LogTemp, Log, TEXT("FloraEngine: generated %d instances for %s."), Added, *Species->GetName());
+    UE_LOG(LogTemp, Log, TEXT("FloraEngine: generated %d instances for %s (%d samples)."),
+        Added, *Species->GetName(), Attempts);
     return Added;
 }
 
