@@ -1,0 +1,1 @@
+Project settings, plugin preferences and editor configuration UI.
