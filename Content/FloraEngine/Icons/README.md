@@ -1,0 +1,1 @@
+Original plugin UI icons and thumbnails.
