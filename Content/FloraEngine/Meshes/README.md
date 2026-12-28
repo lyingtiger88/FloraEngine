@@ -1,0 +1,1 @@
+Plugin-owned helper geometry, preview meshes and visualization assets.
