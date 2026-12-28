@@ -1,0 +1,1 @@
+Editor package discovery, install, update, removal and dependency reporting workflows.
