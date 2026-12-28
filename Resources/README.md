@@ -1,0 +1,1 @@
+Non-UObject schemas, templates, documented formats and text metadata. Unreal loadable assets belong in Content/FloraEngine.
