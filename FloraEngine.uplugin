@@ -9,5 +9,16 @@
   "CanContainContent": true,
   "IsBetaVersion": true,
   "Installed": false,
-  "Modules": [{"Name": "FloraEngineRuntime", "Type": "Runtime", "LoadingPhase": "Default"}]
+  "Modules": [
+    {
+      "Name": "FloraEngineRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "FloraEngineEditor",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ]
 }
