@@ -1,0 +1,1 @@
+Plugin-authored masks, atlases and lookup textures.
