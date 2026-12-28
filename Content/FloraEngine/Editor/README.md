@@ -1,0 +1,1 @@
+Editor-only preview assets and authoring templates. Runtime modules must not depend on these.
