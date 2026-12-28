@@ -10,7 +10,8 @@ FloraEngine is a modular C++ vegetation system for Unreal Engine. Its goal is a 
 - Runtime plugin module
 
 ## Implemented foundation
-- Runtime plugin descriptor and module.
+- Runtime and Editor plugin modules.
+- Initial FloraEngine workspace tab in the Unreal Editor Window menu.
 - Reusable vegetation species data asset.
 - Deterministic surface distribution component.
 - Jittered grid sampling with density and sample cap.
