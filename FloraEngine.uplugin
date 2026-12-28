@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "FloraEngine",
+  "Description": "Procedural vegetation generation, foliage distribution, asset management and ecosystem simulation for Unreal Engine 5.8.",
+  "Category": "Environment",
+  "CreatedBy": "lyingtiger88",
+  "CanContainContent": true,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [{"Name": "FloraEngineRuntime", "Type": "Runtime", "LoadingPhase": "Default"}]
+}
