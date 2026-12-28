@@ -1,0 +1,1 @@
+Species data assets and project-created species presets. Third-party assets require redistribution permission.
