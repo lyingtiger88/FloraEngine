@@ -1,0 +1,1 @@
+Editor lifecycle hooks, asset actions, selection synchronization and editor-only delegates.
