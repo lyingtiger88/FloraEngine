@@ -102,8 +102,8 @@ bool UFloraScatterComponent::EvaluateSurfaceRules(
         }
     }
 
-    const UPhysicalMaterial* HitPhysicalMaterial = Hit.PhysMaterial.Get();
-    const UMaterialInterface* HitMaterial = Hit.GetComponent()
+    UPhysicalMaterial* HitPhysicalMaterial = Hit.PhysMaterial.Get();
+    UMaterialInterface* HitMaterial = Hit.GetComponent()
         ? Hit.GetComponent()->GetMaterial(Hit.GetElementIndex()) : nullptr;
 
     for (const UFloraSurfaceProfile* Profile : SurfaceProfiles)
