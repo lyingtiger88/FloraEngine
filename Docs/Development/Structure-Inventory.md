@@ -3,11 +3,16 @@
 This checklist tracks folder/file domains separately from feature implementation status.
 
 - [x] Runtime Data, Core, Handlers, Operators, Packages, Package Manager, Distribution, Simulation, LOD, Materials, Resources
-- [x] Editor UI, Package Creator, Package Manager, Handlers, Settings
-- [x] Content Species, Meshes, Materials, Textures, Effects, Icons, Presets, Editor resources
+- [x] Runtime surface classification profiles and actor component
+- [x] Runtime exclusion volume
+- [x] Deterministic scatter with density controls and weighted species mixing
+- [x] Editor UI, Package Creator, Package Manager, Handlers, Settings scaffolding
+- [x] Content Species, Meshes, Materials, Textures, Effects, Icons, Presets, Editor resources scaffolding
 - [x] Source Resources and Plugin Config
-- [ ] Feature-complete implementation of every mapped domain
+- [ ] Transition-zone authoring and visual density painting
+- [ ] Lighting-aware species filters
+- [ ] Dedicated distance-based LOD policy and editor visualization
 - [ ] Authored default resource assets and editor previews
 - [ ] UE 5.8 compile and automated smoke tests
 
-A checked folder means the structural location and ownership documentation exist. It does not imply the feature is implemented.
+A checked folder or source item means its structure or code exists. It does not imply that the feature has been compiled, tested or is production-ready.
