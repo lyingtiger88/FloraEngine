@@ -45,6 +45,7 @@ Place a Flora Exclusion Volume in the level and scale its brush around roads, bu
 - Obstacle Clearance Radius performs an additional WorldStatic collision overlap around each candidate point. It is disabled at zero.
 - World Height Filter optionally restricts accepted hit points to a world-space Z interval.
 - Maximum Sample Count limits generation work.
+- Instance Start Cull Distance and Instance End Cull Distance configure HISM instance culling in world units. Leave both at zero to keep engine culling disabled.
 
 ## 6. Generate
 
@@ -56,4 +57,5 @@ The target surface must block the Visibility trace channel. Call Generate Distri
 - Obstacle clearance currently checks WorldStatic collision only.
 - The distribution sampler uses the target component's world-space XY bounds. Complex rotated meshes, vertical faces and overhangs may need a simpler target surface or exclusion volume.
 - A surface profile with a density multiplier above 1 should be included in Surface Profiles so the sampler can allocate enough candidate points for it.
-- HISM output is used for instancing; custom distance LOD policy and editor painting/preview tools are not included in this implementation pass.
+- Transition-volume fading currently uses the brush component's axis-aligned world bounds, so rotated volumes may have an approximate fade boundary.
+- HISM instance cull distances are exposed; a custom multi-tier LOD policy and editor painting/preview tools are not included in this implementation pass.
