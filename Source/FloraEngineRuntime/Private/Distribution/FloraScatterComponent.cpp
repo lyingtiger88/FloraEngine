@@ -216,6 +216,17 @@ int32 UFloraScatterComponent::GenerateDistribution()
     if (GlobalDensity <= 0.0f) return 0;
 
     float MaximumProfileDensityMultiplier = 1.0f;
+    if (const AActor* SurfaceOwner = Surface->GetOwner())
+    {
+        if (const UFloraSurfaceComponent* SurfaceComponent = SurfaceOwner->FindComponentByClass<UFloraSurfaceComponent>())
+        {
+            if (SurfaceComponent->SurfaceProfile && SurfaceComponent->SurfaceProfile->bAllowGrowth)
+            {
+                MaximumProfileDensityMultiplier = FMath::Max(MaximumProfileDensityMultiplier,
+                    FMath::Clamp(SurfaceComponent->SurfaceProfile->DensityMultiplier, 0.0f, 10.0f));
+            }
+        }
+    }
     for (const UFloraSurfaceProfile* Profile : SurfaceProfiles)
     {
         if (Profile && Profile->bAllowGrowth)
@@ -245,8 +256,6 @@ int32 UFloraScatterComponent::GenerateDistribution()
     FRandomStream Random(RandomSeed);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(FloraEngineScatter), true);
     QueryParams.bReturnPhysicalMaterial = true;
-    const float MaxObstacleRadius = FMath::Max(0.0f, ObstacleClearanceRadius);
-
     int32 Added = 0;
     int32 Attempts = 0;
     for (int32 Y = 0; Y < StepsY && Added < Limit && Attempts < Limit; ++Y)
