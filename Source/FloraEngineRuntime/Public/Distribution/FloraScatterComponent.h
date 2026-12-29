@@ -43,6 +43,15 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Exclusion")
     bool bUseExclusionVolumes = true;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution")
+    bool bUseTransitionVolumes = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Performance", meta = (ClampMin = "0"))
+    int32 InstanceStartCullDistance = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Performance", meta = (ClampMin = "0"))
+    int32 InstanceEndCullDistance = 0;
+
     /** Zero disables obstacle checks. Positive values reserve a clear radius around each plant. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Exclusion", meta = (ClampMin = "0.0"))
     float ObstacleClearanceRadius = 0.0f;
