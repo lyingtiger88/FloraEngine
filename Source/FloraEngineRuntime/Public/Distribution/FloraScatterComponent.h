@@ -5,6 +5,7 @@
 #include "Distribution/FloraSpeciesMixEntry.h"
 #include "FloraScatterComponent.generated.h"
 
+class AFloraExclusionVolume;
 class UFloraSpeciesAsset;
 class UFloraSurfaceProfile;
 class UHierarchicalInstancedStaticMeshComponent;
@@ -96,5 +97,6 @@ private:
     UFloraSpeciesAsset* ChooseSpecies(FRandomStream& Random) const;
     bool EvaluateSurfaceRules(const FHitResult& Hit, float& OutDensityMultiplier, float& OutMaximumSlope) const;
     bool IsPointExcluded(const FVector& Point, UWorld* World, UPrimitiveComponent* Surface,
+        const TArray<AFloraExclusionVolume*>& ExclusionVolumes,
         const FCollisionQueryParams& QueryParams) const;
 };
