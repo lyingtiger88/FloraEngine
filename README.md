@@ -16,7 +16,7 @@ FloraEngine is a modular C++ vegetation system for Unreal Engine. It focuses on 
 - Surface classification using an actor component, Physical Material or Material Interface.
 - Reusable surface profiles with growth permission, density multiplier and optional slope override.
 - Explicit no-growth override for roads, roofs and other hard surfaces.
-- Exclusion volumes and optional static-geometry clearance checks.
+- Exclusion volumes, soft density-transition volumes and optional static-geometry clearance checks.
 - Optional world-height filtering.
 - Weighted mixing of multiple vegetation species while retaining the original single-species workflow.
 
@@ -51,7 +51,7 @@ For backward compatibility, unclassified surfaces are allowed by default. Disabl
 - Obstacle clearance currently queries WorldStatic collision.
 - Distribution samples the target component's world-space XY bounds and uses Visibility traces; unusual rotated or overhanging geometry may need a dedicated target surface or exclusion volume.
 - Transition-zone painting, lighting-based species filters and a dedicated editor painting tool are not implemented yet.
-- HISM provides instancing benefits, but dedicated distance-based LOD policy and automated performance tests remain future work.
+- HISM provides instancing benefits and configurable instance cull distances; a more advanced distance-based LOD policy and automated performance tests remain future work.
 
 ## Development status
 Early development. The new runtime code has been committed but has not yet been compiled or smoke-tested against the local Unreal Engine 5.8 installation. Treat the first local build as the integration test before production use.
