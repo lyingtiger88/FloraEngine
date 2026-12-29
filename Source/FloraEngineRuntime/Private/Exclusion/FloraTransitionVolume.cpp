@@ -15,8 +15,7 @@ float AFloraTransitionVolume::GetDensityMultiplierAtPoint(const FVector& Point) 
     const FBox Bounds = GetBrushComponent()->Bounds.GetBox();
     const float DistanceToEdge = FMath::Max(0.0f, FMath::Min(
         FMath::Min3(Point.X - Bounds.Min.X, Bounds.Max.X - Point.X, Point.Y - Bounds.Min.Y),
-        FMath::Min(Point.Y - Bounds.Max.Y, FMath::Min3(
-            Point.Z - Bounds.Min.Z, Bounds.Max.Z - Point.Z, BlendDistance + 1.0f))));
+        FMath::Min3(Bounds.Max.Y - Point.Y, Point.Z - Bounds.Min.Z, Bounds.Max.Z - Point.Z)));
 
     const float Alpha = BlendDistance <= KINDA_SMALL_NUMBER
         ? 1.0f : FMath::Clamp(DistanceToEdge / BlendDistance, 0.0f, 1.0f);
