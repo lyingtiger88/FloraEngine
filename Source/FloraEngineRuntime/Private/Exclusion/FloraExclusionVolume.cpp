@@ -2,8 +2,6 @@
 
 AFloraExclusionVolume::AFloraExclusionVolume()
 {
-    bColored = true;
-    BrushColor = FColor(220, 70, 70);
 }
 
 bool AFloraExclusionVolume::ContainsPoint(const FVector& Point) const
