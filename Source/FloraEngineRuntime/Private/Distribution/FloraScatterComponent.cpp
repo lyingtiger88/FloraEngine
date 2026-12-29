@@ -4,6 +4,7 @@
 #include "SurfaceClassification/FloraSurfaceProfile.h"
 #include "SurfaceClassification/FloraSurfaceComponent.h"
 #include "Exclusion/FloraExclusionVolume.h"
+#include "Exclusion/FloraTransitionVolume.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
@@ -37,7 +38,7 @@ UHierarchicalInstancedStaticMeshComponent* UFloraScatterComponent::GetOrCreateIn
 
     const FName ComponentName = MakeUniqueObjectName(
         Owner, UHierarchicalInstancedStaticMeshComponent::StaticClass(),
-        *FString::Printf(TEXT("Flora_%s"), *ForSpecies->GetName()));
+        FName(*FString::Printf(TEXT("Flora_%s"), *ForSpecies->GetName())));
 
     UHierarchicalInstancedStaticMeshComponent* Instances =
         NewObject<UHierarchicalInstancedStaticMeshComponent>(Owner, ComponentName);
@@ -48,6 +49,7 @@ UHierarchicalInstancedStaticMeshComponent* UFloraScatterComponent::GetOrCreateIn
     Instances->SetupAttachment(Owner->GetRootComponent());
     Instances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Instances->SetGenerateOverlapEvents(false);
+    Instances->SetCullDistances(InstanceStartCullDistance, InstanceEndCullDistance);
     Owner->AddInstanceComponent(Instances);
     Instances->RegisterComponent();
     GeneratedInstanceComponents.Add(Instances);
@@ -275,6 +277,14 @@ int32 UFloraScatterComponent::GenerateDistribution()
             float SurfaceDensityMultiplier = 1.0f;
             float ProfileMaximumSlope = 89.9f;
             if (!EvaluateSurfaceRules(Hit, SurfaceDensityMultiplier, ProfileMaximumSlope)) continue;
+
+            if (bUseTransitionVolumes)
+            {
+                for (TActorIterator<AFloraTransitionVolume> It(World); It; ++It)
+                {
+                    SurfaceDensityMultiplier *= It->GetDensityMultiplierAtPoint(Hit.ImpactPoint);
+                }
+            }
 
             const float DensityAcceptance = FMath::Clamp(
                 SurfaceDensityMultiplier / MaximumProfileDensityMultiplier, 0.0f, 1.0f);
