@@ -1,13 +1,17 @@
 #pragma once
+
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Distribution/FloraSpeciesMixEntry.h"
 #include "FloraScatterComponent.generated.h"
 
 class UFloraSpeciesAsset;
+class UFloraSurfaceProfile;
 class UHierarchicalInstancedStaticMeshComponent;
 class UPrimitiveComponent;
+struct FHitResult;
 
-/** Deterministic surface distribution adapter using HISM output. */
+/** Deterministic vegetation distribution with surface rules and optional species mixing. */
 UCLASS(ClassGroup = (Flora), BlueprintType, Blueprintable, meta = (BlueprintSpawnableComponent))
 class FLORAENGINERUNTIME_API UFloraScatterComponent : public UActorComponent
 {
@@ -16,11 +20,41 @@ class FLORAENGINERUNTIME_API UFloraScatterComponent : public UActorComponent
 public:
     UFloraScatterComponent();
 
+    /** Used when SpeciesMix is empty; retained for backwards compatibility. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution")
     TObjectPtr<UFloraSpeciesAsset> Species = nullptr;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution")
+    TArray<FFloraSpeciesMixEntry> SpeciesMix;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution")
     TObjectPtr<UPrimitiveComponent> TargetSurface = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution", meta = (ClampMin = "0.0", ClampMax = "10.0"))
+    float DensityMultiplier = 1.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Surface")
+    TArray<TObjectPtr<UFloraSurfaceProfile>> SurfaceProfiles;
+
+    /** If true, surfaces without a matching profile keep the legacy growable behavior. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Surface")
+    bool bAllowUnclassifiedSurfaces = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Exclusion")
+    bool bUseExclusionVolumes = true;
+
+    /** Zero disables obstacle checks. Positive values reserve a clear radius around each plant. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Exclusion", meta = (ClampMin = "0.0"))
+    float ObstacleClearanceRadius = 0.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Environment")
+    bool bUseWorldHeightFilter = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Environment", meta = (EditCondition = "bUseWorldHeightFilter"))
+    float MinimumWorldHeight = -100000.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Environment", meta = (EditCondition = "bUseWorldHeightFilter"))
+    float MaximumWorldHeight = 100000.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flora|Distribution")
     int32 RandomSeed = 1337;
@@ -45,9 +79,13 @@ public:
 
 protected:
     UPROPERTY(Transient)
-    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> GeneratedInstances = nullptr;
+    TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> GeneratedInstanceComponents;
 
 private:
     UPrimitiveComponent* ResolveTargetSurface() const;
-    UHierarchicalInstancedStaticMeshComponent* GetOrCreateInstanceComponent();
+    UHierarchicalInstancedStaticMeshComponent* GetOrCreateInstanceComponent(UFloraSpeciesAsset* ForSpecies);
+    UFloraSpeciesAsset* ChooseSpecies(FRandomStream& Random) const;
+    bool EvaluateSurfaceRules(const FHitResult& Hit, float& OutDensityMultiplier, float& OutMaximumSlope) const;
+    bool IsPointExcluded(const FVector& Point, UWorld* World, UPrimitiveComponent* Surface,
+        const FCollisionQueryParams& QueryParams) const;
 };
