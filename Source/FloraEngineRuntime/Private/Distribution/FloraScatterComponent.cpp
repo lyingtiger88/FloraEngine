@@ -33,7 +33,11 @@ UHierarchicalInstancedStaticMeshComponent* UFloraScatterComponent::GetOrCreateIn
 
     for (UHierarchicalInstancedStaticMeshComponent* Existing : GeneratedInstanceComponents)
     {
-        if (Existing && Existing->GetStaticMesh() == ForSpecies->StaticMesh) return Existing;
+        if (Existing && Existing->GetStaticMesh() == ForSpecies->StaticMesh)
+        {
+            Existing->SetCullDistances(InstanceStartCullDistance, InstanceEndCullDistance);
+            return Existing;
+        }
     }
 
     const FName ComponentName = MakeUniqueObjectName(
@@ -146,14 +150,12 @@ bool UFloraScatterComponent::EvaluateSurfaceRules(
 
 bool UFloraScatterComponent::IsPointExcluded(
     const FVector& Point, UWorld* World, UPrimitiveComponent* Surface,
+    const TArray<AFloraExclusionVolume*>& ExclusionVolumes,
     const FCollisionQueryParams& QueryParams) const
 {
-    if (bUseExclusionVolumes && World)
+    for (const AFloraExclusionVolume* Volume : ExclusionVolumes)
     {
-        for (TActorIterator<AFloraExclusionVolume> It(World); It; ++It)
-        {
-            if (It->ContainsPoint(Point)) return true;
-        }
+        if (Volume && Volume->ContainsPoint(Point)) return true;
     }
 
     if (ObstacleClearanceRadius > 0.0f && World)
@@ -258,6 +260,24 @@ int32 UFloraScatterComponent::GenerateDistribution()
     FRandomStream Random(RandomSeed);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(FloraEngineScatter), true);
     QueryParams.bReturnPhysicalMaterial = true;
+    TArray<AFloraExclusionVolume*> ExclusionVolumes;
+    if (bUseExclusionVolumes)
+    {
+        for (TActorIterator<AFloraExclusionVolume> It(World); It; ++It)
+        {
+            ExclusionVolumes.Add(*It);
+        }
+    }
+
+    TArray<AFloraTransitionVolume*> TransitionVolumes;
+    if (bUseTransitionVolumes)
+    {
+        for (TActorIterator<AFloraTransitionVolume> It(World); It; ++It)
+        {
+            TransitionVolumes.Add(*It);
+        }
+    }
+
     int32 Added = 0;
     int32 Attempts = 0;
     for (int32 Y = 0; Y < StepsY && Added < Limit && Attempts < Limit; ++Y)
@@ -280,9 +300,9 @@ int32 UFloraScatterComponent::GenerateDistribution()
 
             if (bUseTransitionVolumes)
             {
-                for (TActorIterator<AFloraTransitionVolume> It(World); It; ++It)
+                for (const AFloraTransitionVolume* Volume : TransitionVolumes)
                 {
-                    SurfaceDensityMultiplier *= It->GetDensityMultiplierAtPoint(Hit.ImpactPoint);
+                    if (Volume) SurfaceDensityMultiplier *= Volume->GetDensityMultiplierAtPoint(Hit.ImpactPoint);
                 }
             }
 
@@ -295,7 +315,7 @@ int32 UFloraScatterComponent::GenerateDistribution()
                  Hit.ImpactPoint.Z > FMath::Max(MinimumWorldHeight, MaximumWorldHeight)))
                 continue;
 
-            if (IsPointExcluded(Hit.ImpactPoint, World, Surface, QueryParams)) continue;
+            if (IsPointExcluded(Hit.ImpactPoint, World, Surface, ExclusionVolumes, QueryParams)) continue;
 
             UFloraSpeciesAsset* SelectedSpecies = ChooseSpecies(Random);
             if (!SelectedSpecies || !SelectedSpecies->StaticMesh) continue;
