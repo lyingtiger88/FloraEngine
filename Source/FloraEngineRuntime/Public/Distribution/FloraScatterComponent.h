@@ -11,6 +11,8 @@ class UFloraSurfaceProfile;
 class UHierarchicalInstancedStaticMeshComponent;
 class UPrimitiveComponent;
 struct FHitResult;
+struct FCollisionQueryParams;
+class UWorld;
 
 /** Deterministic vegetation distribution with surface rules and optional species mixing. */
 UCLASS(ClassGroup = (Flora), BlueprintType, Blueprintable, meta = (BlueprintSpawnableComponent))
