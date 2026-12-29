@@ -11,6 +11,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
+#include "Materials/MaterialInterface.h"
 
 UFloraScatterComponent::UFloraScatterComponent()
 {
@@ -108,10 +109,25 @@ bool UFloraScatterComponent::EvaluateSurfaceRules(
     for (const UFloraSurfaceProfile* Profile : SurfaceProfiles)
     {
         if (!Profile) continue;
-        const bool bPhysicalMaterialMatches = HitPhysicalMaterial &&
-            Profile->PhysicalMaterials.Contains(const_cast<UPhysicalMaterial*>(HitPhysicalMaterial));
-        const bool bMaterialMatches = HitMaterial &&
-            Profile->Materials.Contains(const_cast<UMaterialInterface*>(HitMaterial));
+        bool bPhysicalMaterialMatches = false;
+        for (const TObjectPtr<UPhysicalMaterial>& Candidate : Profile->PhysicalMaterials)
+        {
+            if (Candidate == HitPhysicalMaterial && HitPhysicalMaterial)
+            {
+                bPhysicalMaterialMatches = true;
+                break;
+            }
+        }
+
+        bool bMaterialMatches = false;
+        for (const TObjectPtr<UMaterialInterface>& Candidate : Profile->Materials)
+        {
+            if (Candidate == HitMaterial && HitMaterial)
+            {
+                bMaterialMatches = true;
+                break;
+            }
+        }
 
         if (bPhysicalMaterialMatches || bMaterialMatches)
         {
@@ -229,7 +245,6 @@ int32 UFloraScatterComponent::GenerateDistribution()
     FRandomStream Random(RandomSeed);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(FloraEngineScatter), true);
     QueryParams.bReturnPhysicalMaterial = true;
-    QueryParams.AddIgnoredComponent(this->GetOwner() == Surface->GetOwner() ? nullptr : nullptr);
     const float MaxObstacleRadius = FMath::Max(0.0f, ObstacleClearanceRadius);
 
     int32 Added = 0;
